@@ -14,7 +14,7 @@
 
 import logging 
 from typing import any
-
+from contextlib import nullcontext
 import mlflow
 import mlflow.sklearn
 from mlflow.models import infer_signature
@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import ElasticNet
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
 # Configure structured logging
 logging.basicConfig(
     level=logging.INFO,
@@ -71,7 +72,7 @@ def train(
 
     # Ensure an active MLflow run exists whether called inside a parent run or standalone
     active_run = mlflow.active_run()
-    run_context = mlflow.start_run() if active_run is None else active_run
+    run_context = mlflow.start_run() if active_run is None else nullcontext(active_run)
 
     with run_context as run:
         logger.info("Starting ElasticNet training | run_id=%s", run.info.run_id)
